@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { CANTONESE_VOICE_TIMEOUT } from '@shared/messages'
 import { formatAccelerator } from '@shared/formatAccelerator'
 import { formatCard } from '@shared/formatCard'
 import { playbackSpeed } from '@shared/playback'
@@ -89,6 +90,22 @@ describe('speech', () => {
     }
     const clip = await withSpeechFallback(primary, fallback).synthesize({ text: '你好', mode: 'cantonese' })
     expect(clip.kind).toBe('system')
+  })
+
+  it('stays silent when the Cantonese voice times out', async () => {
+    const primary: SpeechService = {
+      async synthesize() {
+        throw new ProviderError(CANTONESE_VOICE_TIMEOUT, 'timeout')
+      },
+    }
+    const fallback: SpeechService = {
+      async synthesize() {
+        throw new Error('should not run')
+      },
+    }
+    await expect(withSpeechFallback(primary, fallback).synthesize({ text: '你好', mode: 'cantonese' })).rejects.toThrow(
+      CANTONESE_VOICE_TIMEOUT,
+    )
   })
 
   it('does not fall back when the request itself is rejected', async () => {

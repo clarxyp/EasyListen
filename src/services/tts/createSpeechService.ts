@@ -4,7 +4,7 @@ import { createEdgeSpeech } from './edgeSpeech'
 import { createSystemSpeech } from './systemSpeech'
 import { withSpeechFallback } from './withSpeechFallback'
 
-/** Edge neural Cantonese by default, with the Windows voice behind it. */
+/** Edge neural Cantonese by default. A timeout stays silent. Other failures use the Windows voice. */
 export function createSpeechService(config: Pick<AppConfig, 'ttsProvider' | 'cantoneseVoice'>): SpeechService {
   const system = createSystemSpeech()
   if (config.ttsProvider === 'system') return system

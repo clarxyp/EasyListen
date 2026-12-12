@@ -13,11 +13,12 @@ interface PopupCardProps {
   onClose: () => void
   onSample: () => void
   onPlay: (rate: 'normal' | 'slow') => void
+  onStop: () => void
   onCopy: () => Promise<void>
 }
 
 /** The visible 420px card. The outer padding leaves room for the shadow inside a transparent window. */
-export function PopupCard({ onClose, onSample, onPlay, onCopy }: PopupCardProps) {
+export function PopupCard({ onClose, onSample, onPlay, onStop, onCopy }: PopupCardProps) {
   const frame = useRef<HTMLDivElement>(null)
   const phase = usePopupStore((state) => state.phase)
   const hotkeyLabel = usePopupStore((state) => state.hotkeyLabel)
@@ -60,7 +61,7 @@ export function PopupCard({ onClose, onSample, onPlay, onCopy }: PopupCardProps)
         <div className="h-1 bg-jyut" />
         <header className="drag flex items-center justify-between px-4 py-3">
           <div className="flex min-w-0 items-center gap-2">
-            <BirdLogo singing={playing} className="h-10 w-10 shrink-0" />
+            <BirdLogo singing={playing} className="h-16 w-16 shrink-0" />
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <span lang="zh-Hant" className="text-[15px] font-semibold tracking-tight text-zinc-800">
@@ -103,6 +104,7 @@ export function PopupCard({ onClose, onSample, onPlay, onCopy }: PopupCardProps)
                 activeRate={activeRate}
                 playbackError={playbackError}
                 onPlay={onPlay}
+                onStop={onStop}
                 onCopy={onCopy}
               />
               {translation ? (

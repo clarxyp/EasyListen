@@ -21,6 +21,9 @@ export const NOTHING_TO_PLAY = 'Nothing to play.'
 
 export const PLAYBACK_FAILED = 'Could not play that sentence.'
 
+export const CANTONESE_VOICE_TIMEOUT =
+  'Cantonese voice timed out. Showing the pronunciation and translation only.'
+
 export const JYUTPING_FAILED = 'Could not build a Cantonese reading for that text.'
 
 export function combineNotices(...parts: Array<string | null | undefined>): string | null {

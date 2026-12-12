@@ -25,6 +25,14 @@ export function PlayIcon(props: IconProps) {
   )
 }
 
+export function StopIcon(props: IconProps) {
+  return (
+    <svg {...base({ ...props, fill: 'currentColor', stroke: 'none' })}>
+      <rect x="4.2" y="4.2" width="7.6" height="7.6" rx="1.2" />
+    </svg>
+  )
+}
+
 export function SlowIcon(props: IconProps) {
   return (
     <svg {...base(props)}>

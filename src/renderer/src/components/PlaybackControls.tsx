@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { PlaybackRate } from '@shared/types'
 import type { PlaybackStatus } from '../store/usePopupStore'
-import { CopyIcon, PlayIcon, SlowIcon } from './icons'
+import { CopyIcon, PlayIcon, SlowIcon, StopIcon } from './icons'
 
 interface PlaybackControlsProps {
   disabled: boolean
@@ -9,6 +9,7 @@ interface PlaybackControlsProps {
   activeRate: PlaybackRate | null
   playbackError: string | null
   onPlay: (rate: PlaybackRate) => void
+  onStop: () => void
   onCopy: () => Promise<void>
 }
 
@@ -18,6 +19,7 @@ export function PlaybackControls({
   activeRate,
   playbackError,
   onPlay,
+  onStop,
   onCopy,
 }: PlaybackControlsProps) {
   const [copied, setCopied] = useState(false)
@@ -50,6 +52,15 @@ export function PlaybackControls({
         >
           <SlowIcon />
           Slow
+        </button>
+        <button
+          type="button"
+          className="no-drag inline-flex items-center gap-1.5 rounded-full bg-zinc-100 px-3 py-1.5 text-[13px] font-medium text-zinc-800 hover:bg-zinc-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 disabled:opacity-40"
+          disabled={disabled || (playback !== 'playing' && playback !== 'loading')}
+          onClick={onStop}
+        >
+          <StopIcon />
+          Stop
         </button>
         <button
           type="button"

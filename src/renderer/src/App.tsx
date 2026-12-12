@@ -18,6 +18,12 @@ export function App() {
   }
 
   return (
-    <PopupCard onClose={session.hide} onSample={session.trySample} onPlay={session.play} onCopy={session.copy} />
+    <PopupCard
+      onClose={session.hide}
+      onSample={session.trySample}
+      onPlay={session.play}
+      onStop={session.stop}
+      onCopy={session.copy}
+    />
   )
 }

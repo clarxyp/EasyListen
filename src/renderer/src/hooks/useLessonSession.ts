@@ -13,6 +13,7 @@ import { usePopupStore } from '../store/usePopupStore'
  */
 export function useLessonSession(): {
   play: (rate: PlaybackRate) => void
+  stop: () => void
   copy: () => Promise<void>
   hide: () => void
   trySample: () => void
@@ -38,7 +39,7 @@ export function useLessonSession(): {
         if (token.current !== my) return
         const voiceNote =
           clip.kind === 'system' && !systemHasCantoneseVoice()
-            ? 'No Cantonese voice is installed. Playback used the default system voice.'
+            ? 'The Cantonese voice did not respond, and Windows has no Cantonese voice installed.'
             : null
         setPlayback('playing', rate, voiceNote)
         await playClip(clip, rate, () => token.current !== my)
@@ -60,6 +61,12 @@ export function useLessonSession(): {
     },
     [runPlay],
   )
+
+  const stop = useCallback(() => {
+    token.current += 1
+    stopEngine()
+    setPlayback('idle', null, null)
+  }, [setPlayback])
 
   useEffect(() => {
     const api = window.easylisten
@@ -121,7 +128,7 @@ export function useLessonSession(): {
     await window.easylisten?.copy(value)
   }, [])
 
-  return { play, copy, hide, trySample }
+  return { play, stop, copy, hide, trySample }
 }
 
 async function loadClip(

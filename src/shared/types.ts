@@ -79,6 +79,7 @@ export interface SpeechRequest {
 /** Audio the renderer can play. `system` means the page should use speechSynthesis. */
 export type SpeechClip =
   | { kind: 'buffer'; mimeType: string; base64: string }
+  | { kind: 'segments'; mimeType: string; parts: string[] }
   | { kind: 'system'; lang: string; text: string }
 
 export const MAX_CAPTURE_LENGTH = 2000

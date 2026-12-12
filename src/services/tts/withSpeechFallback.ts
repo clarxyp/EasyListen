@@ -3,8 +3,8 @@ import type { SpeechService } from '@services/contracts'
 import { ProviderError } from '@services/errors'
 
 /**
- * Network voices fail closed onto the system voice.
- * A rejected request (empty text, Mandarin in this version) is not retried.
+ * Network voices fall back to the system voice when they fail.
+ * A rejected request is not retried. A Cantonese timeout plays nothing.
  */
 export function withSpeechFallback(primary: SpeechService, fallback: SpeechService): SpeechService {
   return {
@@ -12,7 +12,9 @@ export function withSpeechFallback(primary: SpeechService, fallback: SpeechServi
       try {
         return await primary.synthesize(request)
       } catch (error) {
-        if (error instanceof ProviderError && error.code === 'rejected') throw error
+        if (error instanceof ProviderError && (error.code === 'rejected' || error.code === 'timeout')) {
+          throw error
+        }
         return fallback.synthesize(request)
       }
     },
