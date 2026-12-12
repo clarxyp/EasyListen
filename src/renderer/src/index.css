@@ -1,0 +1,45 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* The window is transparent. The card paints its own surface. Do not set a viewport height here:
+   the main process sizes the window to this content, and a 100vh body would fight that measurement. */
+html,
+body,
+#root {
+  margin: 0;
+  background: transparent;
+}
+
+body {
+  @apply font-sans text-ink antialiased;
+}
+
+button {
+  @apply cursor-pointer;
+}
+
+.drag {
+  -webkit-app-region: drag;
+  user-select: none;
+}
+
+.no-drag {
+  -webkit-app-region: no-drag;
+}
+
+.singing-note {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sing 0.7s ease-in-out infinite;
+}
+
+@keyframes sing {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-1.5px);
+  }
+}

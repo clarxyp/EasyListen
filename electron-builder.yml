@@ -1,0 +1,22 @@
+appId: com.easylisten.desktop
+productName: EasyListen
+copyright: Copyright © 2026 EasyListen
+directories:
+  output: release
+files:
+  - out/**/*
+  - package.json
+  - '!**/*.map'
+asar: true
+npmRebuild: false
+win:
+  icon: build/icon.ico
+  executableName: EasyListen
+  signAndEditExecutable: false
+  target:
+    - target: portable
+      arch:
+        - x64
+        - arm64
+portable:
+  artifactName: EasyListen-${version}-windows-${arch}.${ext}
