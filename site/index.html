@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>悅聽 EasyListen</title>
+    <meta
+      name="description"
+      content="Highlight Chinese on Windows and press Ctrl+Shift+L. EasyListen shows Jyutping, English, and Cantonese playback in a small card."
+    />
+    <style>
+      /* Tokens copied from the desktop card: quiet stone chrome, teal only for Jyutping. */
+      :root {
+        --ink: #1c1917;
+        --jyut: #0f766e;
+        --jyut-deep: #115e59;
+        --card: 420px;
+        --shadow: 0 10px 24px rgba(28, 25, 23, 0.14), 0 1px 2px rgba(28, 25, 23, 0.06);
+        --font: "Segoe UI", "Microsoft JhengHei UI", "Microsoft JhengHei", "PingFang HK", "Noto Sans CJK HK", sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+
+      html, body { margin: 0; }
+
+      body {
+        min-height: 100vh;
+        background: #f5f5f4;
+        color: var(--ink);
+        font-family: var(--font);
+        font-size: 16px;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a { color: inherit; }
+
+      .page {
+        width: min(980px, calc(100% - 40px));
+        margin: 0 auto;
+        padding: 28px 0 48px;
+      }
+
+      .top {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        text-align: center;
+      }
+
+      .top .brand-name {
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .top .brand-zh { font-size: 24px; }
+      .top .brand-en { font-size: 17px; }
+      .top .pill { padding: 3px 10px; font-size: 14px; }
+      .top .reading { font-size: 15px; line-height: 20px; }
+
+      .brand-name {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+      }
+
+      .brand-zh {
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        color: #27272a;
+      }
+
+      .brand-en {
+        font-size: 12px;
+        font-weight: 500;
+        color: #71717a;
+      }
+
+      .pill {
+        border-radius: 999px;
+        background: #f0fdfa;
+        padding: 2px 8px;
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--jyut-deep);
+      }
+
+      .reading {
+        margin: 0;
+        font-size: 12px;
+        line-height: 16px;
+        letter-spacing: 0.02em;
+        color: var(--jyut-deep);
+      }
+
+      .hero {
+        display: flex;
+        align-items: center;
+        gap: clamp(24px, 4vw, 48px);
+        margin-top: 56px;
+      }
+
+      .hero-copy {
+        flex: 1 1 280px;
+        min-width: 0;
+        text-align: center;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 44px;
+        font-weight: 600;
+        line-height: 1.12;
+        letter-spacing: -0.03em;
+        color: #18181b;
+      }
+
+      .lede {
+        max-width: 42ch;
+        margin: 18px auto 0;
+        font-size: 17px;
+        line-height: 28px;
+        color: #3f3f46;
+        text-wrap: balance;
+      }
+
+      .closer {
+        margin: 14px 0 0;
+        font-size: 17px;
+        font-weight: 400;
+        line-height: 28px;
+        color: #3f3f46;
+      }
+
+      .downloads {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 24px;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border-radius: 999px;
+        padding: 8px 14px;
+        font-size: 13px;
+        font-weight: 500;
+        text-decoration: none;
+      }
+
+      .btn:focus-visible {
+        outline: 2px solid #0f766e;
+        outline-offset: 2px;
+      }
+
+      .btn-primary { background: #18181b; color: #fff; }
+      .btn-primary:hover { background: #27272a; }
+      .btn-secondary { border: 1px solid #e4e4e7; background: #fff; color: #27272a; }
+      .btn-secondary:hover { background: #f4f4f5; }
+
+      .fine {
+        margin: 14px auto 0;
+        max-width: 46ch;
+        font-size: 13px;
+        line-height: 20px;
+        color: #71717a;
+        text-wrap: balance;
+      }
+
+      .fine a { color: #3f3f46; }
+
+      .card {
+        flex: 0 1 var(--card);
+        width: min(100%, var(--card));
+        max-width: 100%;
+        min-width: 0;
+        container-type: inline-size;
+        overflow: hidden;
+        border: 1px solid rgba(0, 0, 0, 0.1);
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: var(--shadow);
+        text-align: left;
+      }
+
+      .card-bar { height: 4px; background: var(--jyut); }
+
+      .card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+      }
+
+      .card-id {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .card-title,
+      .card .brand-name {
+        flex-wrap: wrap;
+      }
+
+      .card-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .close {
+        display: flex;
+        width: 28px;
+        height: 28px;
+        align-items: center;
+        justify-content: center;
+        color: #a1a1aa;
+      }
+
+      .card-body { padding: 0 16px 16px; }
+
+      .sentence {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 500;
+        line-height: 32px;
+        color: #09090b;
+        overflow-wrap: anywhere;
+      }
+
+      .jyutping {
+        margin: 8px 0 0;
+        font-size: 15px;
+        line-height: 24px;
+        letter-spacing: 0.02em;
+        color: var(--jyut-deep);
+        overflow-wrap: anywhere;
+      }
+
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 16px;
+      }
+
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border-radius: 999px;
+        padding: 6px 12px;
+        font-size: 13px;
+        font-weight: 500;
+      }
+
+      .chip-dark { background: #18181b; color: #fff; }
+      .chip-light { background: #f4f4f5; color: #27272a; }
+
+      .english {
+        margin: 12px 0 0;
+        font-size: 15px;
+        line-height: 24px;
+        color: #3f3f46;
+      }
+
+      .words {
+        margin-top: 16px;
+        border-top: 1px solid #f4f4f5;
+        padding-top: 12px;
+      }
+
+      .words h2 {
+        margin: 0;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #a1a1aa;
+      }
+
+      .word {
+        padding: 8px 0;
+        border-bottom: 1px solid #f4f4f5;
+      }
+
+      .word:last-child { border-bottom: 0; padding-bottom: 0; }
+
+      .word-zh { display: block; font-size: 15px; color: #18181b; }
+      .word-jyut { display: block; margin-top: 2px; font-size: 13px; line-height: 20px; letter-spacing: 0.02em; color: var(--jyut-deep); }
+      .word-en { display: block; margin-top: 2px; font-size: 14px; line-height: 20px; color: #52525b; }
+
+      .how {
+        margin-top: 56px;
+      }
+
+      .how h2 {
+        margin: 0 0 16px;
+        font-size: 22px;
+        font-weight: 600;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+        color: #18181b;
+        text-align: center;
+      }
+
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        align-items: stretch;
+      }
+
+      .step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        min-height: 148px;
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        border-radius: 16px;
+        background: #fff;
+        padding: 20px 16px;
+        text-align: center;
+      }
+
+      .step-label {
+        display: block;
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        color: var(--jyut);
+      }
+
+      .step p {
+        margin: 10px 0 0;
+        font-size: 15px;
+        line-height: 22px;
+        color: #27272a;
+      }
+
+      kbd {
+        border: 1px solid #e4e4e7;
+        border-radius: 6px;
+        background: #fafafa;
+        padding: 1px 6px;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 500;
+        color: #52525b;
+        box-shadow: 0 1px 0 rgba(0, 0, 0, 0.04);
+      }
+
+      .plus { color: #d4d4d8; }
+
+      footer {
+        margin-top: 28px;
+        font-size: 12px;
+        color: #a1a1aa;
+        text-align: center;
+      }
+
+      footer a { color: #71717a; }
+
+      .bird { display: block; }
+
+      .singing-note {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: sing 0.7s ease-in-out infinite;
+      }
+
+      @keyframes sing {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-1.5px); }
+      }
+
+      @container (max-width: 360px) {
+        .card .bird { width: 32px; height: 32px; }
+        .card-head { padding: 10px 12px; }
+        .card-body { padding: 0 12px 12px; }
+        .sentence { font-size: 18px; line-height: 28px; }
+        .jyutping { font-size: 14px; line-height: 22px; }
+      }
+
+      @media (max-width: 860px) {
+        .hero {
+          flex-direction: column;
+          align-items: stretch;
+          margin-top: 36px;
+        }
+
+        h1 { font-size: 36px; }
+
+        .card {
+          flex: none;
+          align-self: start;
+          width: min(100%, var(--card));
+        }
+
+        .steps { grid-template-columns: minmax(0, 1fr); }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header class="top">
+        <svg class="bird" viewBox="0 0 64 64" width="56" height="56" aria-hidden="true">
+          <path d="M3 56.6C14 54.2 22 52.2 36 52 47 51.8 53 48.4 59 43.8L60.2 42 58.2 45.2C52 49.6 47 55 36 55.4 22 55.7 14 57.4 3 59.8Z" fill="#c4a36a" />
+          <path d="M20 32c-9 1-14 8-11 14 7 2 14-1 16-8-1-3-3-5-5-6z" fill="#1a7f78" />
+          <path d="M44 32c9 1 14 8 11 14-7 2-14-1-16-8 1-3 3-5 5-6z" fill="#1a7f78" />
+          <path d="M18 38c-4 2-5 5-2 7M46 38c4 2 5 5 2 7" fill="none" stroke="#7ed4ce" stroke-width="1.3" stroke-linecap="round" />
+          <path d="M29.4 27C27.2 21 26.2 14.5 30.6 10.6 34.4 7.4 38.2 11.6 35.8 16.8 34.2 20.2 34.4 24 33.2 27Z" fill="#145c4c" />
+          <g fill="none" stroke="#f4b4c8" stroke-width="1.8" stroke-linecap="round">
+            <path d="M26.2 49C24.4 52 23.2 54.2 24.6 55.8M27.2 49.2C26.6 52.6 26.2 54.8 27.8 56M28.4 49C30 52 31.2 54.2 30.2 55.8" />
+            <path d="M35.2 49C33.4 52 32.4 54.2 33.6 55.8M36.4 49.2C36.2 52.8 36.4 55 37.6 56M37.6 49C39.4 52 40.6 54.2 39.4 55.8" />
+          </g>
+          <ellipse cx="32" cy="33.5" rx="12" ry="17" fill="#3ecfc8" />
+          <ellipse cx="32" cy="43" rx="7" ry="8" fill="#e7f8f6" />
+          <ellipse cx="24.2" cy="34" rx="3.2" ry="2.2" fill="#f6b4c6" />
+          <ellipse cx="39.8" cy="34" rx="3.2" ry="2.2" fill="#f6b4c6" />
+          <circle cx="26.5" cy="31" r="2.7" fill="#16332f" />
+          <circle cx="37.5" cy="31" r="2.7" fill="#16332f" />
+          <circle cx="27.4" cy="30.1" r="0.9" fill="#ffffff" />
+          <circle cx="38.4" cy="30.1" r="0.9" fill="#ffffff" />
+          <path d="M28.4 34.6C30.2 33.2 34.2 33.1 36.2 34.4 35.4 35.3 33.6 35.8 32 35.8 30.4 35.8 29.2 35.3 28.4 34.6ZM28.8 37C30.4 38.4 34 38.5 35.8 37 34.8 38.4 32.8 39 32.2 38.9 30.6 38.7 29.4 38 28.8 37Z" fill="#f0944e" />
+          <path d="M29.6 35.4C31 34.9 33.4 34.9 34.8 35.5 34.2 36.4 33 36.9 32.2 36.8 30.8 36.7 29.8 36.1 29.6 35.4Z" fill="#9a4e32" />
+          <g class="singing-note" fill="none" stroke="#115e59" stroke-linecap="round">
+            <ellipse cx="54" cy="14" rx="3" ry="2" fill="#115e59" stroke="none" transform="rotate(-18 54 14)" />
+            <path d="M56.4 13.2V5.4" stroke-width="2" />
+            <path d="M56.4 5.6c2.8 1.2 4 2.8 3.5 4.6" stroke-width="1.7" />
+          </g>
+        </svg>
+        <div>
+          <div class="brand-name">
+            <span class="brand-zh" lang="zh-Hant">悅聽</span>
+            <span class="brand-en">EasyListen</span>
+            <span class="pill">Cantonese</span>
+          </div>
+          <p class="reading" lang="yue-Latn">Jyut6 Teng1</p>
+        </div>
+      </header>
+
+      <main>
+        <section class="hero">
+          <div class="hero-copy">
+            <h1>Highlight Chinese.<br />Hear it in Cantonese.</h1>
+            <p class="lede">
+              Any Chinese on your screen can be a lesson. On Windows x64, highlight it and press
+              <kbd>Ctrl</kbd> <span class="plus">+</span> <kbd>Shift</kbd> <span class="plus">+</span> <kbd>L</kbd>.
+              The card shows the Jyutping, English, and each word.
+            </p>
+            <p class="closer">Simple as that.</p>
+            <div class="downloads">
+              <a class="btn btn-primary" href="https://github.com/clarxyp/EasyListen/releases/download/v0.1.0/EasyListen-0.1.0-windows-x64.exe">Download for Windows x64</a>
+              <a class="btn btn-secondary" href="https://github.com/clarxyp/EasyListen/releases/download/v0.1.0/EasyListen-0.1.0-windows-arm64.exe">Download for Windows on ARM</a>
+            </div>
+            <p class="fine">
+              Version 0.1.0 for Windows x64. This is a portable file, so there is nothing to install.
+              On first launch, Smart App Control may block it because the app is not yet code-signed.
+              <a href="https://github.com/clarxyp/EasyListen/releases/tag/v0.1.0">View all downloads</a>
+            </p>
+          </div>
+
+          <article class="card" aria-label="悅聽 EasyListen sample card">
+            <div class="card-bar"></div>
+            <div class="card-head">
+              <div class="card-id">
+                <svg class="bird" viewBox="0 0 64 64" width="40" height="40" aria-hidden="true">
+                  <path d="M3 56.6C14 54.2 22 52.2 36 52 47 51.8 53 48.4 59 43.8L60.2 42 58.2 45.2C52 49.6 47 55 36 55.4 22 55.7 14 57.4 3 59.8Z" fill="#c4a36a" />
+                  <path d="M20 32c-9 1-14 8-11 14 7 2 14-1 16-8-1-3-3-5-5-6z" fill="#1a7f78" />
+                  <path d="M44 32c9 1 14 8 11 14-7 2-14-1-16-8 1-3 3-5 5-6z" fill="#1a7f78" />
+                  <path d="M18 38c-4 2-5 5-2 7M46 38c4 2 5 5 2 7" fill="none" stroke="#7ed4ce" stroke-width="1.3" stroke-linecap="round" />
+                  <path d="M29.4 27C27.2 21 26.2 14.5 30.6 10.6 34.4 7.4 38.2 11.6 35.8 16.8 34.2 20.2 34.4 24 33.2 27Z" fill="#145c4c" />
+                  <g fill="none" stroke="#f4b4c8" stroke-width="1.8" stroke-linecap="round">
+                    <path d="M26.2 49C24.4 52 23.2 54.2 24.6 55.8M27.2 49.2C26.6 52.6 26.2 54.8 27.8 56M28.4 49C30 52 31.2 54.2 30.2 55.8" />
+                    <path d="M35.2 49C33.4 52 32.4 54.2 33.6 55.8M36.4 49.2C36.2 52.8 36.4 55 37.6 56M37.6 49C39.4 52 40.6 54.2 39.4 55.8" />
+                  </g>
+                  <ellipse cx="32" cy="33.5" rx="12" ry="17" fill="#3ecfc8" />
+                  <ellipse cx="32" cy="43" rx="7" ry="8" fill="#e7f8f6" />
+                  <ellipse cx="24.2" cy="34" rx="3.2" ry="2.2" fill="#f6b4c6" />
+                  <ellipse cx="39.8" cy="34" rx="3.2" ry="2.2" fill="#f6b4c6" />
+                  <circle cx="26.5" cy="31" r="2.7" fill="#16332f" />
+                  <circle cx="37.5" cy="31" r="2.7" fill="#16332f" />
+                  <circle cx="27.4" cy="30.1" r="0.9" fill="#ffffff" />
+                  <circle cx="38.4" cy="30.1" r="0.9" fill="#ffffff" />
+                  <path d="M28.4 34.6C30.2 33.2 34.2 33.1 36.2 34.4 35.4 35.3 33.6 35.8 32 35.8 30.4 35.8 29.2 35.3 28.4 34.6ZM28.8 37C30.4 38.4 34 38.5 35.8 37 34.8 38.4 32.8 39 32.2 38.9 30.6 38.7 29.4 38 28.8 37Z" fill="#f0944e" />
+                  <path d="M29.6 35.4C31 34.9 33.4 34.9 34.8 35.5 34.2 36.4 33 36.9 32.2 36.8 30.8 36.7 29.8 36.1 29.6 35.4Z" fill="#9a4e32" />
+                  <g fill="none" stroke="#115e59" stroke-linecap="round">
+                    <ellipse cx="54" cy="14" rx="3" ry="2" fill="#115e59" stroke="none" transform="rotate(-18 54 14)" />
+                    <path d="M56.4 13.2V5.4" stroke-width="2" />
+                    <path d="M56.4 5.6c2.8 1.2 4 2.8 3.5 4.6" stroke-width="1.7" />
+                  </g>
+                </svg>
+                <div>
+                  <div class="card-title">
+                    <span class="brand-zh" lang="zh-Hant">悅聽</span>
+                    <span class="brand-en">EasyListen</span>
+                    <span class="pill">Cantonese</span>
+                  </div>
+                  <p class="reading" lang="yue-Latn">Jyut6 Teng1</p>
+                </div>
+              </div>
+              <span class="close" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                  <path d="M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6" />
+                </svg>
+              </span>
+            </div>
+            <div class="card-body">
+              <p class="sentence" lang="zh">請提供個人履歷表</p>
+              <p class="jyutping" lang="yue-Latn">ceng2 tai4 gung1 go3 jan4 lei5 lik6 biu2</p>
+              <div class="controls" aria-hidden="true">
+                <span class="chip chip-dark">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5.2 3.4v9.2l7-4.6-7-4.6z" /></svg>
+                  Play
+                </span>
+                <span class="chip chip-light">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.2" /><path d="M8 5.2V8l2 1.4" /></svg>
+                  Slow
+                </span>
+                <span class="chip chip-light">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.2" y="4.2" width="7" height="8.2" rx="1.2" /><path d="M4.2 10.6H3.6A1.2 1.2 0 0 1 2.4 9.4V3.6A1.2 1.2 0 0 1 3.6 2.4h5.6a1.2 1.2 0 0 1 1.2 1.2v.6" /></svg>
+                  Copy
+                </span>
+              </div>
+              <p class="english" lang="en">Please provide your resume.</p>
+              <section class="words">
+                <h2>Words</h2>
+                <div class="word">
+                  <span class="word-zh" lang="zh">請提供</span>
+                  <span class="word-jyut" lang="yue-Latn">ceng2 tai4 gung1</span>
+                  <span class="word-en">to provide</span>
+                </div>
+                <div class="word">
+                  <span class="word-zh" lang="zh">個人</span>
+                  <span class="word-jyut" lang="yue-Latn">go3 jan4</span>
+                  <span class="word-en">personal</span>
+                </div>
+                <div class="word">
+                  <span class="word-zh" lang="zh">履歷表</span>
+                  <span class="word-jyut" lang="yue-Latn">lei5 lik6 biu2</span>
+                  <span class="word-en">resume</span>
+                </div>
+              </section>
+            </div>
+          </article>
+        </section>
+
+        <section class="how" aria-labelledby="how-heading">
+          <h2 id="how-heading">How it works</h2>
+          <div class="steps">
+            <div class="step">
+              <span class="step-label">Step 1</span>
+              <p>Highlight Chinese text in the app you are already using.</p>
+            </div>
+            <div class="step">
+              <span class="step-label">Step 2</span>
+              <p>Press <kbd>Ctrl</kbd> <span class="plus">+</span> <kbd>Shift</kbd> <span class="plus">+</span> <kbd>L</kbd>.</p>
+            </div>
+            <div class="step">
+              <span class="step-label">Step 3</span>
+              <p>Read the card, then press Play to hear it in Cantonese.</p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        <a href="https://github.com/clarxyp/EasyListen">Source on GitHub</a>
+      </footer>
+    </div>
+  </body>
+</html>
